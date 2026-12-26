@@ -1,4 +1,4 @@
-# fly.toml app configuration file generated for opencodedocker on 2026-12-26T19:42:04Z
+# fly.toml app configuration file generated for opencodedocker on 2026-12-26T19:57:20Z
 #
 # See https://docs.fly.io/reference/configuration for information about how to use this file.
 #
@@ -8,7 +8,7 @@ primary_region = 'iad'
 
 [build]
 [http_service]
-  internal_port = 8080
+  internal_port = 49374
   force_https = true
   auto_stop_machines = 'stop'
   auto_start_machines = true
@@ -16,6 +16,6 @@ primary_region = 'iad'
   processes = ['app']
 
 [[vm]]
-  memory = '256mb'
+  memory = '512mb'
   cpu_kind = 'shared'
-  cpus = 1
+  cpus = 2
