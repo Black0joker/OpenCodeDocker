@@ -1,0 +1,52 @@
+services:
+  opencode:
+    build:
+      context: .
+      args:
+        # Optional: pin a version, e.g. OPENCODE_VERSION=2.0.0 in .env
+        OPENCODE_VERSION: ${OPENCODE_VERSION:-}
+    image: opencode-local:latest
+    container_name: opencode
+    restart: unless-stopped
+
+    # Host port mapping: http://localhost:49374 -> container port 49374.
+    # Bound to 127.0.0.1 so it is only reachable from this machine.
+    # Use "49374:49374" instead if you really want to expose it on your LAN.
+    ports:
+      - "127.0.0.1:${OPENCODE_HOST_PORT:-49374}:49374"
+
+    environment:
+      - OPENCODE_PORT=49374
+      # Read from .env (or your shell). Change it before exposing the port!
+      - OPENCODE_PASSWORD=${OPENCODE_PASSWORD:-change-me}
+      # Optional provider keys, passed through from your shell or .env when set.
+      - ANTHROPIC_API_KEY
+      - OPENAI_API_KEY
+      - OPENROUTER_API_KEY
+      - GEMINI_API_KEY
+      - DEEPSEEK_API_KEY
+      # Optional proxy / custom CA settings.
+      - HTTP_PROXY
+      - HTTPS_PROXY
+      - NO_PROXY
+      - NODE_EXTRA_CA_CERTS
+
+    volumes:
+      # Sessions and database (keep this, otherwise sessions are lost on rebuild).
+      - opencode-data:/root/.local/share/opencode
+      # Global config, auth and the managed service config.
+      - opencode-config:/root/.config/opencode
+      # Your code: everything inside ./workspace is visible to OpenCode.
+      - ./workspace:/workspace
+
+    working_dir: /workspace
+    tty: true
+    stdin_open: true
+
+    # Alternative: run the foreground server (official Docker recommendation)
+    # instead of the managed background service. Uncomment to use:
+    # command: ["opencode", "serve", "--hostname", "0.0.0.0", "--port", "49374"]
+
+volumes:
+  opencode-data:
+  opencode-config:
